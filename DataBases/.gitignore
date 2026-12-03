@@ -36,3 +36,4 @@ pgdata/
 docker-data/
 .vscode/
 *.log
+test.py
