@@ -1,58 +1,63 @@
 import numpy as np
-import matplotlib.pyplot as plt
+
 
 T = 1.0
-N = 200
-gamma = 1.0
+gamma = 10.0
 alpha = 0.0
-eps = 1e-6
-max_iter = 50000
+eps = 1e-11
+max_iter = 200000
+N_list = [25, 50, 100, 200, 400]
 
 h = lambda s: np.exp(s)
 f = lambda t: t
 x_exact = lambda t: 1 - t
 
+
 # Другие варианты задач. Не то чтобы нужны, просто их тут было легко реализовать, вот и сделад
 
-# 2: h = lambda s: np.exp(2*s);        
+# 2: h = lambda s: np.exp(2*s);
 # f = lambda t: np.sin(t)
 
-# 3: h = lambda s: np.exp(s);          
+# 3: h = lambda s: np.exp(s);
 # f = lambda t: t**2
 
-# 4: h = lambda s: np.cos(s);          
+# 4: h = lambda s: np.cos(s);
 # f = lambda t: t*np.sin(t)
 
-# 5: h = lambda s: np.cos(s);          
+# 5: h = lambda s: np.cos(s);
 # f = lambda t: t + t**3
 
-# 6: h = lambda s: np.cosh(s);         
+# 6: h = lambda s: np.cosh(s);
 # f = lambda t: t
 
-# 7: h = lambda s: np.sinh(s);         
+# 7: h = lambda s: np.sinh(s);
 # f = lambda t: t**3*np.exp(-t)
 
-dt = T / N
-tau = (np.arange(N) + 0.5) * dt
-t = (np.arange(N) + 1.0) * dt
-F = f(t)
+def solve(N, gamma, alpha):
+    dt = T / N
+    tau = (np.arange(N) + 0.5) * dt
+    t = (np.arange(N) + 1.0) * dt
+    F = f(t)
+    I, J = np.indices((N, N))
+    A = np.where(J <= I, h(t[I] - tau[J]), 0.0) * dt
 
-I, J = np.indices((N, N))
-A = np.where(J <= I, h(t[I] - tau[J]), 0.0) * dt # Матрица свёртки
+    x = np.zeros(N)
+    step = (1 - alpha) * gamma
+    n, res = 0, np.inf
+    for n in range(1, max_iter + 1):
+        r = A @ x - F
+        res = np.sqrt(dt) * np.linalg.norm(r)
+        if res < eps or not np.isfinite(res):
+            break
+        x = x - step * r
 
-x = np.zeros(N) # Начальное приближение
-step = (1 - alpha) * gamma
-history = []
+    e = x - x_exact(tau)
+    return n, res, np.max(np.abs(e)), np.sqrt(dt) * np.linalg.norm(e)
 
-for n in range(1, max_iter + 1):
-    r = A @ x - F                   # невязка
-    res = np.sqrt(dt) * np.linalg.norm(r)
-    history.append(res)
-    if res < eps:
-        break
-    x = x - step * r
-
-print(f"Итераций: {n}, невязка: {res:.3e}")
-if x_exact is not None:
-    err = np.max(np.abs(x - x_exact(tau)))
-    print(f"Максимальная погрешность: {err:.3e}")
+print(f"{'N':>5} {'итераций':>9} {'невязка':>11} {'max|x-x*|':>11} {'L2-ошибка':>11}")
+prev = None
+for N in N_list:
+    n, res, err_max, err_l2 = solve(N, gamma, alpha)
+    order = "" if prev is None else f"{np.log2(prev / err_max):.2f}"
+    print(f"{N:5d} {n:9d} {res:11.2e} {err_max:11.2e} {err_l2:11.2e} {order:>8}")
+    prev = err_max  
