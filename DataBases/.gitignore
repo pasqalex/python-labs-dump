@@ -37,3 +37,4 @@ docker-data/
 .vscode/
 *.log
 test.py
+tmp/*
