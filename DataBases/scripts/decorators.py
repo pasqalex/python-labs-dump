@@ -25,6 +25,6 @@ def handle_errors(function):
         try:
             return function(*args, **kwargs)
         except Exception as err:
-            logger.error(f'Funtion [{function.__name__}] failed with error [{type(err).__name__}]')
+            logger.error(f'Funсtion [{function.__name__}] failed with error [{type(err).__name__}]')
             raise
-        return wrapper
+    return wrapper
