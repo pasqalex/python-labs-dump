@@ -14,7 +14,7 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONPATH=/deps
 ENV PATH=/deps/bin:$PATH
 
-WORKDIR /pipe
+WORKDIR /pipe/scripts
 
 RUN useradd -m contuser
 
@@ -24,4 +24,4 @@ COPY scripts/ /pipe/scripts/
 COPY tmp/ /pipe/tmp/
 
 RUN chown -R contuser:contuser /pipe
-CMD ["python", "scripts/generator.py"]
+CMD ["python", "run.py"]
