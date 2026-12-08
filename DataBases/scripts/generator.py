@@ -12,7 +12,7 @@ from faker import Faker
 from psycopg.types.json import Jsonb
 
 from logging_config import configure_logging
-# from load_data import load_to_db
+
 configure_logging()
 load_dotenv()
 
@@ -30,7 +30,32 @@ def generate_order(order_id: int) -> dict:
     category_id = random.randint(1, 10)
     supplier_id = random.randint(1, 5)
 
+    customer_id = random.randint(1, 100000)
+
+    product_name = fake.word().capitalize() + " Flower" 
+
+    delivery_id = random.randint(1, 10000)
+    actual_address_id = random.randint(1, 100)
+
     order_data = {
+        "category_info": {
+            "category_id": category_id,
+            "category_name": fake.word().capitalize() + " Category"
+        },
+        "supplier_info": {
+            "supplier_id": supplier_id,
+            "organization": fake.company(),
+            "last_name": fake.last_name(),
+            "first_name": fake.first_name(),
+            "position": random.choice(["Manager", "Director", "Sales Rep"]),
+            "work_phone": fake.phone_number(),
+            "mobile_phone": fake.phone_number(),
+            "fax": fake.phone_number(),
+            "address": fake.street_address(),
+            "city": fake.city(),
+            "state": fake.state(),
+            "postal_index": fake.postcode()
+        },
         "order": {
             "order_id": order_id,
             "order_date": str(order_date),
@@ -39,7 +64,7 @@ def generate_order(order_id: int) -> dict:
             "client_account_number": f"{fake.random_number(digits=5)}"
         },
         "client": {
-            "customer_id": f"{random.randint(1, 100000)}",
+            "customer_id": customer_id,
             "customer_first_name": fake.first_name(),
             "customer_last_name": fake.last_name(),
             "customer_address": fake.street_address(),
@@ -68,15 +93,15 @@ def generate_order(order_id: int) -> dict:
         "order_details": [
             {
                 "product_id": product_id,
-                "product_name": fake.word().capitalize() + " Flower",
+                "product_name": product_name,
                 "quantity": random.randint(1, 20),
                 "discount": round(random.uniform(0, 0.2), 2),
-                "actual_address_id": random.randint(1, 100),
-                "delivery_id": random.randint(1, 100)
+                "actual_address_id": actual_address_id,
+                "delivery_id": delivery_id
             }
         ],
         "delivery_info": {
-            "delivery_id": random.randint(1, 10000),
+            "delivery_id": delivery_id,
             "transport_company_id": random.randint(1, 5),
             "delivery_date": str(expected_date),
             "tariff": round(random.uniform(200, 1000), 2),
@@ -92,7 +117,8 @@ def generate_order(order_id: int) -> dict:
             }
         },
         "actual_address": {
-            "actual_address_id": random.randint(1, 100),
+            "actual_address_id": actual_address_id,
+            "customer_id": customer_id,
             "region": fake.state(),
             "city": fake.city(),
             "street": fake.street_name(),
@@ -103,7 +129,7 @@ def generate_order(order_id: int) -> dict:
         },
         "product_info": {
             "product_id": product_id,
-            "product_name": fake.word().capitalize() + " Flower",
+            "product_name": product_name,
             "latin_name": fake.word().capitalize(),
             "category_id": category_id,
             "supplier_id": supplier_id,
@@ -124,31 +150,6 @@ def generate_raw_data(orders: int, filename: str):
     with open(filename, 'w', encoding='utf-8') as  f_o:
         json.dump(all_orders, f_o, ensure_ascii=False, indent=2)
 
-def load_to_db(filepath: str) -> None:
-
-    DB_NAME = os.getenv("DB_NAME")
-    DB_USER = os.getenv("DB_USER")
-    DB_PASSWORD = os.getenv("DB_PASSWORD")
-    DB_HOST = os.getenv("DB_HOST", "db")
-    DB_PORT = os.getenv("DB_PORT", "5432")
-
-    
-    with open(filepath, "r", encoding='utf-8') as f_o:
-        orders_list = json.load(f_o)
-        json_data = [(Jsonb(order),) for order in orders_list]
-    with psycopg.connect(f'dbname={DB_NAME} user={DB_USER} password={DB_PASSWORD} host={DB_HOST}') as connection:
-        with connection.cursor() as cursor:
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS raw_orders (
-                    id serial PRIMARY KEY,
-                    data JSONB NOT NULL)
-            """)
-            cursor.executemany("INSERT INTO raw_orders (data) VALUES (%s)", json_data)
-
-
-
-
-
 
 if __name__ == '__main__':
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -156,5 +157,6 @@ if __name__ == '__main__':
     raw_dir = os.path.join(PROJECT_ROOT, 'tmp')
     os.makedirs(raw_dir, exist_ok=True)
     file_path = os.path.join(raw_dir, 'raw_orders.json')
+
     generate_raw_data(1000, file_path)
     load_to_db(file_path)
