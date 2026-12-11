@@ -3,19 +3,11 @@
 N=${1:-100}
 
 awk -v n="$N" '
-function K(x, t)  {
-	 return sin(t) * (t + x) 
-}
-function f(x)     { 
-	return 2 - PI
-}
-function exact(x) {
-	return x 
-}
+function K(x, t)  { return sin(t) * (t + x) }
+function f(x)     { return 2 - PI }
+function exact(x) { return x }
 
-function abs(v)   {
-	return v < 0 ? -v : v
-}
+function abs(v)   { return v < 0 ? -v : v }
 
 BEGIN {
     	PI = 3.14159265 	#bruh

@@ -1,13 +1,3 @@
-"""
-Задачи линейного программирования (вариант 1). Нужен только numpy.
-
-Запуск:  python3 lp_tasks.py          - оба задания
-         python3 lp_tasks.py 1        - задание 1 (графический метод)
-         python3 lp_tasks.py 1 --plot - то же + рисунок (если установлен matplotlib)
-         python3 lp_tasks.py 2        - задание 2 (симплекс-метод)
-
-Данные варианта меняются в блоках DATA1 и DATA2 ниже.
-"""
 import sys
 import itertools
 from fractions import Fraction as Fr
@@ -15,19 +5,19 @@ import numpy as np
 
 DATA1 = dict(
     names=("A", "B"),
-    usage=[[6, 3, 2],        # расход сырья I, II, III на одно изделие A
-           [3, 4, 5]],       # ... на одно изделие B
-    stock=[102, 91, 105],    # b1, b2, b3
-    profit=[5, 9],           # c1, c2
+    usage=[[6, 3, 2],
+           [3, 4, 5]],
+    stock=[102, 91, 105],
+    profit=[5, 9],
 )
 
-# Задание 2: max П·x,  R x <= З
+#задача 2
 DATA2 = dict(
     products=("N1", "N2", "N3"),
     resources=("P1", "P2", "P3"),
-    R=[[1, 8, 5],            # расход P1 на N1, N2, N3
-       [4, 1, 6],            # P2
-       [5, 2, 2]],           # P3
+    R=[[1, 8, 5],
+       [4, 1, 6],
+       [5, 2, 2]],
     stock=[43, 74, 35],
     profit=[5, 7, 6],
 )
@@ -38,7 +28,7 @@ def hr(t):
 
 
 def fmt(v, nd=4):
-    """Fraction/float -> короткая десятичная запись."""
+
     s = f"{float(v):.{nd}f}".rstrip("0").rstrip(".")
     return "0" if s in ("-0", "") else s
 
@@ -47,7 +37,7 @@ def task1(plot=False):
     nm = d["names"]
     c = np.array(d["profit"], float)
     m = len(d["stock"])
-    A = np.array([[d["usage"][j][i] for j in range(2)] for i in range(m)], float)  # строки = сырьё
+    A = np.array([[d["usage"][j][i] for j in range(2)] for i in range(m)], float) #строки = сырьё
     b = np.array(d["stock"], float)
     hr("ЗАДАНИЕ 1. Графический метод")
     print(f"Переменные: x1 = число изделий {nm[0]}, x2 = число изделий {nm[1]}.")

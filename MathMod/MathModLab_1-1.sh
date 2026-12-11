@@ -3,16 +3,16 @@
 N=${1:-100}
 
 awk -v n="$N" '
-function K(x, t)  { return x * t + x * x * t * t }
-function f(x)     { return x }
+function K(x, t) { return x * t + x * x * t * t }
+function f(x) { return x }
 function exact(x) { return 3 * x }
-function abs(v)   { return v < 0 ? -v : v }
+function abs(v) { return v < 0 ? -v : v }
 
 BEGIN {
-    PI = atan2(0, -1)
+    PI = 3.14159265     #bruh
     a = -1; b = 1
     h = (b - a) / (n - 1)
-    gz[1] = 0;                  gw[1] = 0.5688888888888889
+    gz[1] = 0; gw[1] = 0.5688888888888889
     gz[2] = -0.5384693101056831; gw[2] = 0.4786286704993665
     gz[3] =  0.5384693101056831; gw[3] = 0.4786286704993665
     gz[4] = -0.9061798459386640; gw[4] = 0.2369268850561891
@@ -62,7 +62,7 @@ BEGIN {
         s = int((x - a) / h) + 1; if (s > n - 1) s = n - 1
         y = (C[s] * (X[s + 1] - x) + C[s + 1] * (x - X[s])) / h
         e = abs(y - exact(x)); if (e > maxerr) maxerr = e
-        printf "%-12.6f %-16.10f %-16.10f %.2e\n", x, y, exact(x), e
+        printf "%-12.4f %-16.4f %-16.4f %.2e\n", x, y, exact(x), e
     }
     printf "\nmax |error| = %.3e\n", maxerr
 }'

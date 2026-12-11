@@ -64,14 +64,14 @@ def main():
     hdr1 = ["x", "точное"] + [f"m={m}" for m in M_LIST]
     rows1 = [[x, e] + [phi_m(coefs[m], x) for m in M_LIST]
              for x, e in zip(xs, ex)]
-    print_table("Значения φ(x): точное и метод Ритца",
+    print_table("Значения phi(x): точное и метод Ритца",
                 hdr1, rows1, [".1f", ".8f"] + [".8f"] * len(M_LIST))
 
     #абсолютные погрешности в узлах
     hdr2 = ["x"] + [f"m={m}" for m in M_LIST]
     rows2 = [[x] + [abs(phi_m(coefs[m], x) - e) for m in M_LIST]
              for x, e in zip(xs, ex)]
-    print_table("Абсолютная погрешность |φ_m(x) - φ(x)|",
+    print_table("Абсолютная погрешность |phi_m(x) - phi(x)|",
                 hdr2, rows2, [".1f"] + [".3e"] * len(M_LIST))
 
     #сходимость по m
