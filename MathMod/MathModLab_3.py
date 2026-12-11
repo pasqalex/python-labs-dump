@@ -1,27 +1,9 @@
-"""
-Метод Ритца для краевой задачи (вариант 1):
-
-    d/dx( x^2 dφ/dx ) - 2φ = -1 - ln(x^2),   φ(1) = 0,  φ(2) = 0,   m = 2..6.
-
-Эквивалентная форма:  L φ = -(x² φ')' + 2φ = f,  f(x) = 1 + 2 ln x.
-Функционал: J(φ) = 1/2 ∫ (x² φ'² + 2 φ²) dx - ∫ f φ dx.
-
-Базис:  w_k(x) = (x-1)(2-x)(x-1)^(k-1),  k = 1..m.
-Система Ритца:  A c = b,
-    A_ij = ∫ (x² w_i' w_j' + 2 w_i w_j) dx,   b_i = ∫ f w_i dx.
-
-Точное решение (уравнение Эйлера):
-    φ(x) = C1 x + C2 / x² + 1 + ln x,
-    C1 = -(3 + 4 ln2)/7,  C2 = 4(ln2 - 1)/7.
-
-Результат: три таблицы и коэффициенты выводятся в консоль (файлы не создаются).
-"""
 import numpy as np
 from scipy.integrate import quad, trapezoid
 
 A_, B_ = 1.0, 2.0
-M_LIST = list(range(2, 7))      # m = 2, 3, 4, 5, 6
-N_STEPS = 10                    # шаг таблицы h = 0.1
+M_LIST = list(range(2, 7))
+N_STEPS = 10 #0.1
 
 
 def f(x):
@@ -75,24 +57,24 @@ def main():
     for m in M_LIST:
         coefs[m], conds[m] = ritz(m)
 
-    # Таблица 1: значения в узлах
+    #значения в узлах
     xs = np.linspace(A_, B_, N_STEPS + 1)
     ex = exact(xs) + 0.0
     ex[np.abs(ex) < 1e-15] = 0.0
     hdr1 = ["x", "точное"] + [f"m={m}" for m in M_LIST]
     rows1 = [[x, e] + [phi_m(coefs[m], x) for m in M_LIST]
              for x, e in zip(xs, ex)]
-    print_table("Таблица 1. Значения φ(x): точное и метод Ритца",
+    print_table("Значения φ(x): точное и метод Ритца",
                 hdr1, rows1, [".1f", ".8f"] + [".8f"] * len(M_LIST))
 
-    # Таблица 2: абсолютные погрешности в узлах
+    #абсолютные погрешности в узлах
     hdr2 = ["x"] + [f"m={m}" for m in M_LIST]
     rows2 = [[x] + [abs(phi_m(coefs[m], x) - e) for m in M_LIST]
              for x, e in zip(xs, ex)]
-    print_table("Таблица 2. Абсолютная погрешность |φ_m(x) - φ(x)|",
+    print_table("Абсолютная погрешность |φ_m(x) - φ(x)|",
                 hdr2, rows2, [".1f"] + [".3e"] * len(M_LIST))
 
-    # Таблица 3: сходимость по m (на мелкой сетке)
+    #сходимость по m
     xf = np.linspace(A_, B_, 2001)
     exf = exact(xf)
     hdr3 = ["m", "max-ошибка", "L2-ошибка", "отношение", "cond(A)"]
@@ -104,7 +86,7 @@ def main():
         ratio = prev / e_max if prev else float("nan")
         rows3.append([m, e_max, e_l2, ratio, conds[m]])
         prev = e_max
-    print_table("Таблица 3. Сходимость (отношение = ошибка(m-1)/ошибка(m))",
+    print_table("Сходимость (отношение = ошибка(m-1)/ошибка(m))",
                 hdr3, rows3, ["d", ".3e", ".3e", ".2f", ".3e"])
 
     print("\nКоэффициенты c_k:")
