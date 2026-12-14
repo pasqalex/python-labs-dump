@@ -17,26 +17,24 @@ def sinc_approx(x, n, a=A, b=B, func=f):
     return np.sinc(t) @ fk
 
 
-def main():
-    if N_CONTROL < 20:
-        raise ValueError("Контрольных точек должно быть не менее 20")
-
+def calc():
+    #ToDo
     x_ctrl = np.linspace(A, B, N_CONTROL)
     f_ctrl = f(x_ctrl)
 
-    print(f"Контрольных точек: {N_CONTROL}, отрезок [{A:.4f}; {B:.4f}]\n")
-    print(f"{'n':>5} {'узлов':>7} {'max |f - L_n|':>16} {'средняя погр.':>16}")
+    print(f"Comtrol points: {N_CONTROL}, segment: [{A:.4f}; {B:.4f}]\n")
+    print(f"{'n':>5} {'nodes':>7} {'max |f - L_n|':>16} {'average error':>16}")
     for n in N_LIST:
         err = np.abs(f_ctrl - sinc_approx(x_ctrl, n))
         print(f"{n:>5} {n + 1:>7} {err.max():>16.3e} {err.mean():>16.3e}")
 
     L = sinc_approx(x_ctrl, N_PLOT)
     err = np.abs(f_ctrl - L)
-    print(f"\nКонтрольные точки для n = {N_PLOT}:")
-    print(f"{'x':>10} {'f(x)':>12} {'L_n(x)':>12} {'погрешность':>14}")
+    print(f"\nControl points for n = {N_PLOT}:")
+    print(f"{'x':>10} {'f(x)':>12} {'L_n(x)':>12} {'error':>14}")
     for xi, fi, Li, ei in zip(x_ctrl, f_ctrl, L, err):
         print(f"{xi:>10.5f} {fi:>12.6f} {Li:>12.6f} {ei:>14.3e}")
 
 
-if name == "main":
-    main()
+if __name__ == "__main__":
+    calc()
