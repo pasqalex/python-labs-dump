@@ -3,10 +3,10 @@ import numpy as np
 def f(x):
     return np.log(np.abs(x - 4))
 
-A, B = 0.0, np.pi # отрезок [A; B]
-N_CONTROL = 100 # количество контрольных точек (не менее 20)
-N_LIST = [2, 4, 8, 16, 32] # значения n (количество узлов = n + 1) для исследования
-N_PLOT = 8  # n, для которого выводится таблица контрольных точек
+A, B = 0.0, np.pi #SEGMENT
+N_CONTROL = 100 #CP
+N_LIST = [2, 4, 8, 16, 32] #n values
+N_PLOT = 8  #example n
 
 def sinc_approx(x, n, a=A, b=B, func=f):
     x = np.asarray(x, dtype=float)
