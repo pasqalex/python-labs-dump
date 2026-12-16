@@ -4,8 +4,8 @@ def f(x):
     return np.log(np.abs(x - 4))
 
 A, B = 0.0, np.pi #SEGMENT
-N_CONTROL = 100 #CP
-N_LIST = [2, 4, 8, 16, 32] #n values
+N_CONTROL = 200 #CP
+N_LIST = [2**k for k in range(1, int(input('Enter n: ')))] #n values
 N_PLOT = 8  #example n
 
 def sinc_approx(x, n, a=A, b=B, func=f):
@@ -18,7 +18,8 @@ def sinc_approx(x, n, a=A, b=B, func=f):
 
 
 def calc():
-    #ToDo
+    if N_CONTROL < 20:
+        raise ValueError('Number of points can"t be less than 20')
     x_ctrl = np.linspace(A, B, N_CONTROL)
     f_ctrl = f(x_ctrl)
 
