@@ -2,7 +2,7 @@ import numpy as np
 
 
 T = 1.0
-gamma = 10.0
+gamma = 10.0 #можно разогнать до 60, дальше упадём в кап
 alpha = 0.0
 eps = 1e-11
 max_iter = 200000
@@ -13,7 +13,7 @@ f = lambda t: t
 x_exact = lambda t: 1 - t
 
 
-# Другие варианты задач. Не то чтобы нужны, просто их тут было легко реализовать, вот и сделад
+#Другие варианты задач. Не то чтобы нужны, просто их тут было легко реализовать, вот и сделад
 
 # 2: h = lambda s: np.exp(2*s);
 # f = lambda t: np.sin(t)
@@ -34,25 +34,25 @@ x_exact = lambda t: 1 - t
 # f = lambda t: t**3*np.exp(-t)
 
 def solve(N, gamma, alpha):
-    dt = T / N
+    dt = T / N #шаг сетки
     tau = (np.arange(N) + 0.5) * dt
     t = (np.arange(N) + 1.0) * dt
     F = f(t)
-    I, J = np.indices((N, N))
-    A = np.where(J <= I, h(t[I] - tau[J]), 0.0) * dt
+    I, J = np.indices((N, N)) #костыльные индексы
+    A = np.where(J <= I, h(t[I] - tau[J]), 0.0) * dt #нижнетреугольная матрица (потом пригодится)
 
     x = np.zeros(N)
-    step = (1 - alpha) * gamma
+    step = (1 - alpha) * gamma #коэф релаксации. в дефолте совпадает с альфой
     n, res = 0, np.inf
     for n in range(1, max_iter + 1):
-        r = A @ x - F
+        r = A @ x - F #невязка
         res = np.sqrt(dt) * np.linalg.norm(r)
-        if res < eps or not np.isfinite(res):
+        if res < eps or not np.isfinite(res): #если энорма невязки станет меньше вышеобозначенного значения, выходим с цикла
             break
         x = x - step * r
 
     e = x - x_exact(tau)
-    return n, res, np.max(np.abs(e)), np.sqrt(dt) * np.linalg.norm(e)
+    return n, res, np.max(np.abs(e)), np.sqrt(dt) * np.linalg.norm(e) #возвращаем вычисленную ошибку относительно точного решения
 
 print(f"{'N':>5} {'итераций':>9} {'невязка':>11} {'max|x-x*|':>11} {'L2-ошибка':>11}")
 prev = None
