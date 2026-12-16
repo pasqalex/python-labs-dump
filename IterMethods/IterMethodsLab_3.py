@@ -9,6 +9,7 @@ max_iter = 200000
 N_list = [25, 50, 100, 200, 400]
 
 h = lambda s: np.exp(s)
+
 f = lambda t: t
 x_exact = lambda t: 1 - t
 
@@ -43,7 +44,7 @@ def solve(N, gamma, alpha):
 
     x = np.zeros(N)
     step = (1 - alpha) * gamma #коэф релаксации. в дефолте совпадает с альфой
-    n, res = 0, np.inf
+    res = np.inf
     for n in range(1, max_iter + 1):
         r = A @ x - F #невязка
         res = np.sqrt(dt) * np.linalg.norm(r)
@@ -59,5 +60,5 @@ prev = None
 for N in N_list:
     n, res, err_max, err_l2 = solve(N, gamma, alpha)
     order = "" if prev is None else f"{np.log2(prev / err_max):.2f}"
-    print(f"{N:5d} {n:9d} {res:11.2e} {err_max:11.2e} {err_l2:11.2e} {order:>8}")
+    print(f"{N:5d} {n:9d} {res:11.2e} {err_max:11.2e} {err_l2:11.2e}")
     prev = err_max  
