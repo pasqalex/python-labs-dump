@@ -1,33 +1,23 @@
-"""
-Приближение f(x) = sign(x) * sqrt(|x|) на [-1, 1] кубическими сплайнами.
-Сравнение равномерной и адаптивной (сгущённой около нуля) сеток.
-
-Зависимости: numpy, scipy
-    pip install numpy scipy
-"""
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-# np.trapz переименован в np.trapezoid в numpy 2.0
 trapezoid = getattr(np, "trapezoid", None) or np.trapz
 
 A, B = -1.0, 1.0
 N_LIST = [10, 20, 40, 80, 160, 320, 640, 1280]
-N_CONTROL = 2000   # больше контрольных точек, чтобы точнее поймать особенность
+N_CONTROL = 2000 #желательно увеличить
 
 
 def f(x):
     return np.sign(x) * np.sqrt(np.abs(x))
 
 
-def build_spline_uniform(n, bc_type="not-a-knot"):
-    """Равномерная сетка."""
+def build_spline_uniform(n, bc_type="nk"):
     nodes = np.linspace(A, B, n)
     return CubicSpline(nodes, f(nodes), bc_type=bc_type)
 
 
-def build_spline_adaptive(n, bc_type="not-a-knot"):
-    """Адаптивная сетка: x = sign(t) * t^2, t равномерно на [-1, 1]."""
+def build_spline_adaptive(n, bc_type="nk"):
     t = np.linspace(A, B, n)
     nodes = np.sign(t) * t**2
     return CubicSpline(nodes, f(nodes), bc_type=bc_type)
@@ -47,25 +37,25 @@ def convergence_orders(h, e):
     return p
 
 
-def study(grid_type="uniform", bc_type="not-a-knot", ns=N_LIST, verbose=True):
+def study(grid_type="uni", bc_type="nk", ns=N_LIST, verbose=True):
     x_ctrl = np.linspace(A, B, N_CONTROL)
     h_list, max_list, l2_list = [], [], []
     h_min_list, h_max_list = [], []
 
     for n in ns:
-        if grid_type == "uniform":
+        if grid_type == "uni":
             nodes = np.linspace(A, B, n)
             s = CubicSpline(nodes, f(nodes), bc_type=bc_type)
-        elif grid_type == "adaptive":
+        elif grid_type == "adapt":
             t = np.linspace(A, B, n)
             nodes = np.sign(t) * t**2
             s = CubicSpline(nodes, f(nodes), bc_type=bc_type)
         else:
-            raise ValueError("grid_type must be 'uniform' or 'adaptive'")
+            raise ValueError("grid_type must be 'uni' or 'adapt'")
 
         dh = np.diff(nodes)
         h_min, h_max = dh.min(), dh.max()
-        h_eff = (B - A) / (n - 1)  # эффективный шаг (для порядка сходимости)
+        h_eff = (B - A) / (n - 1)  #эффективный шаг
 
         m, l2 = errors(s, x_ctrl)
         h_list.append(h_eff)
@@ -89,17 +79,14 @@ def study(grid_type="uniform", bc_type="not-a-knot", ns=N_LIST, verbose=True):
     return h_list, max_list, l2_list
 
 
-def print_profile(n, grid_type="adaptive", bc_type="not-a-knot", n_points=20):
-    """
-    Выводит профиль ошибки в контрольных точках на [A, B].
-    """
+def print_profile(n, grid_type="adapt", bc_type="nk", n_points=20):
     if grid_type == "uniform":
         nodes = np.linspace(A, B, n)
     elif grid_type == "adaptive":
         t = np.linspace(A, B, n)
         nodes = np.sign(t) * t**2
     else:
-        raise ValueError("grid_type must be 'uniform' or 'adaptive'")
+        raise ValueError("grid_type must be 'uni' or 'adapt'")
 
     s = CubicSpline(nodes, f(nodes), bc_type=bc_type)
     x_ctrl = np.linspace(A, B, n_points)
@@ -113,10 +100,8 @@ def print_profile(n, grid_type="adaptive", bc_type="not-a-knot", n_points=20):
         print(f"{xi:>10.5f} {fi:>12.6f} {si:>12.6f} {ei:>12.3e}")
 
 if __name__ == "__main__":
-    # Сводка по сеткам (как у тебя)
-    study("uniform", "not-a-knot")
-    study("adaptive", "not-a-knot")
+    study("uni", "nk")
+    study("adapt", "nk") #дефолт
 
-    # Детальный профиль в точках для сравнения
-    print_profile(160, "uniform", "not-a-knot")
-    print_profile(160, "adaptive", "not-a-knot")
+    print_profile(160, "uni", "nk")
+    print_profile(160, "adapt", "nk") #детали
