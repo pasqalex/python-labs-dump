@@ -39,14 +39,14 @@ def task1(plot=False):
     m = len(d["stock"])
     A = np.array([[d["usage"][j][i] for j in range(2)] for i in range(m)], float) #строки = сырьё
     b = np.array(d["stock"], float)
-    hr("ЗАДАНИЕ 1. Графический метод")
-    print(f"Переменные: x1 = число изделий {nm[0]}, x2 = число изделий {nm[1]}.")
-    print(f"Целевая функция:  F = {c[0]:g}·x1 + {c[1]:g}·x2  -> max\nОграничения:")
+    hr("графический метод")
+    print(f"переменные: x1 = число изделий {nm[0]}, x2 = число изделий {nm[1]}.")
+    print(f"целевая функция:  F = {c[0]:g}·x1 + {c[1]:g}·x2  to max\nограничения:")
     for i in range(m):
         print(f"  сырьё {'I'*(i+1) if i < 3 else i+1:<3}: {A[i,0]:g}·x1 + {A[i,1]:g}·x2 <= {b[i]:g}")
     print("  x1 >= 0, x2 >= 0")
 
-    print("\nПрямые для построения (точки пересечения с осями):")
+    print("\nпрямые для построения (точки пересечения с осями):")
     for i in range(m):
         print(f"  ({i+1}) {A[i,0]:g}x1 + {A[i,1]:g}x2 = {b[i]:g}:  "
               f"(x1={b[i]/A[i,0]:.4g}, x2=0)  и  (x1=0, x2={b[i]/A[i,1]:.4g})")
@@ -66,7 +66,7 @@ def task1(plot=False):
     cen = np.mean([v[0] for v in verts], axis=0)
     verts.sort(key=lambda v: np.arctan2(v[0][1] - cen[1], v[0][0] - cen[0]))
 
-    print("\nВершины многоугольника допустимых решений (обход по контуру) и значения F:")
+    print("\nвершины многоугольника допустимых решений и значения F:")
     print(f"{'вершина':>14} | {'x1':>8} | {'x2':>8} | {'F':>9} | пересечение")
     best = max(verts, key=lambda v: c @ v[0])
     for p, lab in verts:
@@ -74,23 +74,20 @@ def task1(plot=False):
         print(f"{'('+fmt(p[0])+'; '+fmt(p[1])+')':>14} | {p[0]:8.4f} | {p[1]:8.4f} | {c@p:9.4f} | {lab}{mark}")
 
     p = best[0]
-    print(f"\nВектор градиента  grad F = ({c[0]:g}; {c[1]:g}).  Линия уровня F = C:  {c[0]:g}x1 + {c[1]:g}x2 = C")
-    print("Её нужно двигать параллельно самой себе по направлению градиента до последней точки")
+    print(f"\ngrad F = ({c[0]:g}; {c[1]:g}). Линия уровня F = C:  {c[0]:g}x1 + {c[1]:g}x2 = C")
     print("касания с многоугольником.")
     for C in (0.5 * (c @ p), c @ p):
         print(f"  C = {C:8.3f}:  точки ({C/c[0]:.3f}; 0) и (0; {C/c[1]:.3f})")
     print(f"\nОПТИМУМ: x1 = {fmt(p[0])}, x2 = {fmt(p[1])},  F_max = {fmt(c@p)}")
-    print(f"Это точка пересечения прямых {best[1]}.")
     print(f"ОТВЕТ: выпускать {fmt(p[0])} изд. {nm[0]} и {fmt(p[1])} изд. {nm[1]}; максимальная прибыль {fmt(c@p)} ден.ед.")
     print("Остатки сырья:")
     for i in range(m):
         used = A[i] @ p
-        st = "израсходовано полностью (дефицитный ресурс)" if abs(b[i] - used) < 1e-9 else "остаток"
+        st = "израсходовано полностью" if abs(b[i] - used) < 1e-9 else "остаток"
         print(f"  сырьё {i+1}: использовано {used:g} из {b[i]:g}, остаток {b[i]-used:g}  - {st}")
     print(f"Решение целочисленное: {'да' if np.allclose(p, np.round(p)) else 'нет'}")
 
-    # ---- ASCII-график
-    print("\nГрафик (# - область допустимых решений, o - вершины, * - оптимум):")
+    print("\nГрафик:")
     xmax = max(v[0][0] for v in verts) * 1.15 + 1
     ymax = max(v[0][1] for v in verts) * 1.15 + 1
     W, H = 64, 26
@@ -142,7 +139,7 @@ def simplex(c, A, b, names, slack_names):
     def zrow():
         z = [sum(cost[basis[i]] * T[i][j] for i in range(m)) - (cost[j] if j < n + m else 0)
              for j in range(n + m + 1)]
-        return z                       # z[-1] = значение целевой функции
+        return z # z[-1] = значение целевой функции
 
     def show(it, enter=None, leave=None, ratios=None):
         print(f"\nСимплексная таблица №{it}")
@@ -155,9 +152,9 @@ def simplex(c, A, b, names, slack_names):
                   "".join(f"{fmt(T[i][j]):>9}" for j in range(n + m)) +
                   f" |{fmt(T[i][-1]):>9} |{('' if r is None else fmt(r)):>9}")
         z = zrow()
-        print(f"{'Δj=zj-cj':>12} |" + "".join(f"{fmt(z[j]):>9}" for j in range(n + m)) + f" |{fmt(z[-1]):>9} |")
+        print(f"{'delta j=zj-cj':>12} |" + "".join(f"{fmt(z[j]):>9}" for j in range(n + m)) + f" |{fmt(z[-1]):>9} |")
         if enter is not None:
-            print(f"-> ведущий столбец: {cols[enter]} (Δ = {fmt(z[enter])}); "
+            print(f"-> ведущий столбец: {cols[enter]} (delta = {fmt(z[enter])}); "
                   f"ведущая строка: {cols[basis[leave]]}; ведущий элемент = {fmt(T[leave][enter])}")
 
     it = 1
@@ -166,13 +163,13 @@ def simplex(c, A, b, names, slack_names):
         enter = min(range(n + m), key=lambda j: (z[j], j))
         if z[enter] >= 0:
             show(it)
-            print("\nВсе Δj >= 0 -> план оптимален.")
+            print("\nвсе delta j >= 0 -> план оптимален.")
             break
         ratios = [T[i][-1] / T[i][enter] if T[i][enter] > 0 else None for i in range(m)]
         cand = [(r, i) for i, r in enumerate(ratios) if r is not None]
         if not cand:
             show(it, ratios=ratios)
-            raise RuntimeError("Целевая функция не ограничена")
+            raise RuntimeError("целевая функция не ограничена")
         leave = min(cand)[1]
         show(it, enter, leave, ratios)
         pv = T[leave][enter]
@@ -191,12 +188,11 @@ def task2():
     prod, res = d["products"], d["resources"]
     R, b, c = d["R"], d["stock"], d["profit"]
     n, m = len(c), len(b)
-    hr("ЗАДАНИЕ 2. Симплекс-метод")
-    print("Математическая модель:  П = " + " + ".join(f"{c[j]}·{prod[j]}" for j in range(n)) + " -> max")
+    hr("симплекс-метод")
+    print("матмодель:  П = " + " + ".join(f"{c[j]}·{prod[j]}" for j in range(n)) + " -> max")
     for i in range(m):
         print("  " + " + ".join(f"{R[i][j]}·{prod[j]}" for j in range(n)) + f" <= {b[i]}   ({res[i]})")
     print("  " + ", ".join(prod) + " >= 0")
-    print("Каноническая форма: добавлены остаточные переменные s1..s3 (остатки ресурсов):")
     for i in range(m):
         print("  " + " + ".join(f"{R[i][j]}·{prod[j]}" for j in range(n)) + f" + s{i+1} = {b[i]}")
 
@@ -206,46 +202,44 @@ def task2():
     for i in range(m):
         x[basis[i]] = T[i][-1]
     Z = z[-1]
-
-    print("\n" + "-" * 78 + "\nРЕЗУЛЬТАТЫ И АНАЛИЗ\n" + "-" * 78)
-    print("Оптимальный ассортимент и объёмы выпуска:")
+    print("оптимальный ассортимент и объём:")
     for j in range(n):
-        print(f"  {prod[j]} = {x[j]} ≈ {fmt(x[j])}" + ("   (не выпускается)" if x[j] == 0 else ""))
-    print(f"Максимальная прибыль: П = {Z} ≈ {fmt(Z)}")
-    print("Остатки ресурсов:")
+        print(f"  {prod[j]} = {x[j]} ≈ {fmt(x[j])}" + ("(не выпускается)" if x[j] == 0 else ""))
+    print(f"максимальная прибыль: П = {Z} approx {fmt(Z)}")
+    print("остатки:")
     for i in range(m):
         used = sum(Fr(R[i][j]) * x[j] for j in range(n))
         st = "дефицитный (использован полностью)" if x[n + i] == 0 else "недефицитный"
         print(f"  {res[i]}: запас {b[i]}, использовано {fmt(used)}, остаток s{i+1} = {x[n+i]} ≈ {fmt(x[n+i])}  - {st}")
 
-    print("\nДвойственные оценки ресурсов (теневые цены, Δj остаточных переменных):")
+    print("\nдвойственные оценки ресурсов (теневые цены, delta j остаточных переменных):")
     y = [z[n + i] for i in range(m)]
     for i in range(m):
-        print(f"  y_{res[i]} = {y[i]} ≈ {fmt(y[i])}   -> +1 ед. ресурса {res[i]} даёт {fmt(y[i])} ед. прибыли"
-              if y[i] != 0 else f"  y_{res[i]} = 0   -> ресурс избыточен, дополнительная единица прибыли не даёт")
+        print(f"  y_{res[i]} = {y[i]} ≈ {fmt(y[i])} to +1 ресурса {res[i]} даёт {fmt(y[i])} ед прибыли"
+              if y[i] != 0 else f"  y_{res[i]} = 0 to ресурс избыточен, дополнительная единица прибыли не даёт")
     dual = sum(Fr(b[i]) * y[i] for i in range(m))
-    print(f"Проверка (теорема двойственности): Σ b_i·y_i = {fmt(dual)} {'=' if dual == Z else '≠'} П = {fmt(Z)}")
+    print(f"Проверка: {fmt(dual)} {'=' if dual == Z else '≠'} П = {fmt(Z)}")
 
-    print("\nОценки невыпускаемых изделий (Δj, на сколько снизится прибыль при выпуске 1 ед.):")
+    print("\nоценки невыпускаемых изделий (delta j или на сколько снизится прибыль при выпуске 1 ед):")
     any_ = False
     for j in range(n):
         if j not in basis:
             any_ = True
-            print(f"  {prod[j]}: Δ = {fmt(z[j])}")
+            print(f"  {prod[j]}: delta = {fmt(z[j])}")
     if not any_:
-        print("  все изделия входят в план")
+        print("все изделия входят в план")
 
-    print("\nУстойчивость плана: диапазон изменения запаса ресурса, в котором базис (и теневая цена) сохраняется:")
+    print("\nустойчивость плана: диапазон изменения запаса ресурса, в котором базис (и теневая цена) сохраняется:")
     for i in range(m):
         col = [T[k][n + i] for k in range(m)]            # столбец B^-1 для s_i
         xb = [T[k][-1] for k in range(m)]
         lo = max([-xb[k] / col[k] for k in range(m) if col[k] > 0], default=None)
         hi = min([-xb[k] / col[k] for k in range(m) if col[k] < 0], default=None)
-        lo_s = "-∞" if lo is None else fmt(b[i] + lo)
-        hi_s = "+∞" if hi is None else fmt(b[i] + hi)
+        lo_s = "-infty" if lo is None else fmt(b[i] + lo)
+        hi_s = "+infty" if hi is None else fmt(b[i] + hi)
         print(f"  {res[i]}: запас {b[i]} ∈ [{lo_s}; {hi_s}]")
 
-    # ---- независимая проверка: перебор всех базисных решений через numpy
+    #перебор всех базисных решений через numpy
     Afull = np.hstack([np.array(R, float), np.eye(m)])
     cfull = np.array(list(c) + [0] * m, float)
     best, bestx = -1e18, None
@@ -257,8 +251,8 @@ def task2():
         if np.all(xb >= -1e-9) and cfull[list(B)] @ xb > best:
             best = cfull[list(B)] @ xb
             bestx = (B, xb)
-    print(f"\nПроверка перебором всех базисных решений (numpy): max П = {best:.6f}; "
-          f"симплекс-метод: {float(Z):.6f}  {'(совпадает)' if abs(best - float(Z)) < 1e-8 else '(ОШИБКА!)'}")
+    print(f"\nпроверка перебором всех базисных решений: max П = {best:.6f}; "
+          f"симплекс-метод: {float(Z):.6f}  {'(совпадает)' if abs(best - float(Z)) < 1e-8 else '(ОШИБКА!!!!!!!!)'}")
 
 
 if __name__ == "__main__":
