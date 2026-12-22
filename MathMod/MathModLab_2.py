@@ -89,8 +89,8 @@ def task3(a=4.0, l=PI / 2, N=500):
     An = sin_coeffs(lambda x: x, l, N) #коэффициенты Фурье нач профиля
     U = lambda t, x: np.sum(An * np.cos(w * t) * np.sin(k * x))
 
-    xs = np.array([0.25, 0.5, 0.75]) * l # точки по x
-    ts = [0.0, 0.1, 0.2, 0.3, 0.5] # моменты времени
+    xs = np.array([0.25, 0.5, 0.75]) * l #точки по x
+    ts = [0.0, 0.1, 0.2, 0.3, 0.5] #моменты времени
     print(f"{'t \\ x':>8} " + " ".join(f"{x:9.3f}" for x in xs))
     print("-" * (9 + 10 * len(xs)))
     for t in ts:
@@ -172,7 +172,7 @@ def task5(l=1.0):
 
     N = 20
     h = l / N
-    tau_e, tau_i = 0.4 * h * h, 0.01           # явная: r=0.4<0.5 (устойчива)
+    tau_e, tau_i = 0.4 * h * h, 0.01 # явная: r=0.4<0.5
     xe, se, _ = heat(N, tau_e, 0.0, times=times) # явная
     _, sb, _ = heat(N, tau_i, 1.0, times=times) # неявная
     _, sc, _ = heat(N, tau_i, 0.5, times=times, rannacher=True)

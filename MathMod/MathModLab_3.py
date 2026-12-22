@@ -3,7 +3,7 @@ from scipy.integrate import quad, trapezoid
 
 A_, B_ = 1.0, 2.0
 M_LIST = list(range(2, 7))
-N_STEPS = 10 #0.1
+N_STEPS = 10
 
 
 def f(x):
@@ -44,20 +44,16 @@ def phi_m(c, x):
 
 def print_table(title, header, rows, fmt):
     print(f"\n{title}")
-    line = " | ".join(f"{h:>12}" for h in header)
-    print(line)
-    print("-" * len(line))
+    print(" ".join(header))
     for r in rows:
-        print(" | ".join(f"{v:>12{fmt[i]}}" for i, v in enumerate(r)))
+        print(" ".join(format(v, fmt[i]) for i, v in enumerate(r)))
 
 
 def main():
-    # коэффициенты и решения
     coefs, conds = {}, {}
     for m in M_LIST:
         coefs[m], conds[m] = ritz(m)
 
-    #значения в узлах
     xs = np.linspace(A_, B_, N_STEPS + 1)
     ex = exact(xs) + 0.0
     ex[np.abs(ex) < 1e-15] = 0.0
@@ -67,14 +63,12 @@ def main():
     print_table("Значения phi(x): точное и метод Ритца",
                 hdr1, rows1, [".1f", ".8f"] + [".8f"] * len(M_LIST))
 
-    #абсолютные погрешности в узлах
     hdr2 = ["x"] + [f"m={m}" for m in M_LIST]
     rows2 = [[x] + [abs(phi_m(coefs[m], x) - e) for m in M_LIST]
              for x, e in zip(xs, ex)]
     print_table("Абсолютная погрешность |phi_m(x) - phi(x)|",
                 hdr2, rows2, [".1f"] + [".3e"] * len(M_LIST))
 
-    #сходимость по m
     xf = np.linspace(A_, B_, 2001)
     exf = exact(xf)
     hdr3 = ["m", "max-ошибка", "L2-ошибка", "отношение", "cond(A)"]
@@ -86,12 +80,12 @@ def main():
         ratio = prev / e_max if prev else float("nan")
         rows3.append([m, e_max, e_l2, ratio, conds[m]])
         prev = e_max
-    print_table("Сходимость (отношение = ошибка(m-1)/ошибка(m))",
+    print_table("ошибка(m-1)/ошибка(m)",
                 hdr3, rows3, ["d", ".3e", ".3e", ".2f", ".3e"])
 
-    print("\nКоэффициенты c_k:")
+    print("\nc_k:")
     for m in M_LIST:
-        print(f"  m={m}: ", np.array2string(coefs[m], precision=6))
+        print(f"m={m}:", np.array2string(coefs[m], precision=6))
 
 
 if __name__ == "__main__":
